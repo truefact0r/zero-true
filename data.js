@@ -1,0 +1,122 @@
+window.TZ=window.TZ||{};
+TZ.items={
+ wood:['resource','common','#996741'],stone:['resource','common','#82908a'],clay:['resource','common','#b87b58'],fiber:['resource','common','#a2a855'],
+ berries:['food','common','#b94e63'],mushroom:['food','common','#d5a476'],herb:['resource','common','#67a45d'],rawWater:['resource','common','#5692aa'],
+ waterBottle:['food','common','#68b3c2'],iron:['resource','common','#7c8792'],copper:['resource','uncommon','#c78153'],coal:['resource','common','#474f50'],
+ aluminum:['resource','uncommon','#aab8b7'],rare:['resource','rare','#a486bf'],wire:['electronics','common','#d19b59'],chip:['electronics','uncommon','#72ab9a'],
+ cell:['electronics','uncommon','#d0ab5d'],parts:['material','common','#899b91'],plank:['material','common','#b5824e'],brick:['material','common','#b66748'],
+ meal:['food','common','#dd9850'],bandage:['medicine','common','#d1c8a7'],coat:['clothing','uncommon','#728d71'],kit:['tool','common','#b08d59'],tea:['food','common','#84a871']
+};
+TZ.recipes={
+ plank:{cost:{wood:2},tech:'basic',amount:2},
+ waterBottle:{cost:{rawWater:2,fiber:1},tech:'basic',amount:2},
+ bandage:{cost:{fiber:3,herb:1},tech:'basic'},
+ kit:{cost:{wood:2,stone:2,fiber:2},tech:'basic'},
+ tea:{cost:{herb:2,waterBottle:1},tech:'basic'},
+ meal:{cost:{berries:2,mushroom:2,waterBottle:1},tech:'basic'},
+ brick:{cost:{clay:3,coal:1},tech:'advanced',station:'kiln',amount:2},
+ wire:{cost:{copper:2},tech:'advanced',station:'workbench',amount:3},
+ parts:{cost:{iron:2,stone:1},tech:'advanced',station:'workbench',amount:2},
+ cell:{cost:{aluminum:2,wire:2},tech:'electronicsTech',station:'workbench'},
+ chip:{cost:{rare:1,wire:2,parts:1},tech:'electronicsTech',station:'workbench'},
+ coat:{cost:{fiber:8,wood:1},tech:'fieldTech',station:'workbench'}
+};
+TZ.buildings={
+ foundation:{cost:{stone:2,wood:1},tech:'basic',layer:0},
+ floor:{cost:{plank:2},tech:'basic',layer:1},
+ woodwall:{cost:{wood:3},tech:'basic',layer:2},
+ stonewall:{cost:{stone:3,brick:2},tech:'advanced',layer:2},
+ door:{cost:{plank:2,parts:1},tech:'basic',layer:2},
+ window:{cost:{plank:2,stone:1},tech:'basic',layer:2},
+ roof:{cost:{plank:2,fiber:2},tech:'basic',layer:3},
+ fence:{cost:{wood:2},tech:'basic',layer:2},
+ workbench:{cost:{wood:4,stone:3},tech:'basic',layer:2},
+ kiln:{cost:{stone:6,clay:3},tech:'advanced',layer:2},
+ bed:{cost:{fiber:4,wood:2},tech:'basic',layer:2},
+ storage:{cost:{plank:3,parts:1},tech:'advanced',layer:2},
+ generator:{cost:{parts:3,iron:4,wire:2},tech:'electronicsTech',layer:2,source:8},
+ solar:{cost:{aluminum:3,chip:1,wire:2},tech:'electronicsTech',layer:2,source:4},
+ batterybank:{cost:{cell:2,parts:2},tech:'electronicsTech',layer:2,capacity:40},
+ cable:{cost:{wire:1},tech:'electronicsTech',layer:1},
+ lamp:{cost:{wire:1,parts:1},tech:'electronicsTech',layer:2,draw:1},
+ radio:{cost:{chip:1,wire:2,parts:2},tech:'electronicsTech',layer:2,draw:2},
+ fridge:{cost:{parts:3,aluminum:2,wire:1},tech:'electronicsTech',layer:2,draw:3}
+};
+TZ.techs={
+ basic:{cost:0,desc:'basicDesc'},
+ advanced:{cost:2,desc:'advancedDesc',parent:'basic'},
+ fieldTech:{cost:3,desc:'fieldDesc',parent:'basic'},
+ electronicsTech:{cost:5,desc:'electronicsDesc',parent:'advanced'}
+};
+TZ.sidequests={
+ fieldNotes:{desc:'fieldTask',log:'fieldLog',test:s=>Object.keys(s.biomeNotes||{}).length>=3},
+ homestead:{desc:'homeTask',log:'homeLog',test:s=>!!s.flags.built?.bed&&!!s.flags.built?.storage},
+ provisions:{desc:'foodTask',log:'foodLog',test:s=>!!s.made?.waterBottle&&!!s.made?.meal},
+ beacons:{desc:'beaconTask',log:'beaconLog',test:s=>s.buildings.some(b=>b.type==='lamp'&&b.powered)}
+};
+TZ.biomes=['plains','forest','marsh','mountain','water','city','industry','military','lab','underground'];
+TZ.palettes={
+ plains:['#718756','#788e59','#83975f','#657c4f','#97a568'],
+ forest:['#485f42','#526a46','#5d754c','#40573c','#708354'],
+ marsh:['#586d50','#627457','#6f8060','#4b6250','#81906b'],
+ mountain:['#777e73','#82897c','#8b9184','#6a746b','#a0a393'],
+ water:['#42747a','#4a7c80','#56888a','#396a72','#71a29a'],
+ city:['#777b6d','#818476','#898b7c','#666e62','#a09a82'],
+ industry:['#777563','#817e69','#8b876f','#666652','#9b9476'],
+ military:['#697455','#747e5b','#818962','#596547','#92936c'],
+ lab:['#788581','#818d86','#8d988f','#687973','#a4aa98'],
+ underground:['#5e6360','#686d66','#74786d','#505853','#868776']
+};
+TZ.icon=(id)=>{
+ const color=(TZ.items[id]||[])[2]||'#b49a69';
+ const shapes={
+  wood:'00011110/00123321/01222221/12244321/12443221/12432210/01222100/00111000',
+  stone:'00011100/00133210/01222210/12322221/12224421/01244421/00111110/00000000',
+  clay:'00000000/00011100/00133210/01222221/12224421/12444421/01111110/00000000',
+  fiber:'00000110/00001320/01013220/01322210/00122100/00122100/01121000/00110000',
+  berries:'00001100/00013210/01112100/12311210/12212321/01112221/00112110/00011000',
+  mushroom:'00111100/01333310/13222221/12222221/01111110/00032000/00032000/00011000',
+  herb:'00011000/00132010/10122130/13222210/01222100/00122100/00121000/00110000',
+  rawWater:'00011000/00012100/00122100/00123100/01223210/01222210/00122100/00011000',
+  waterBottle:'00011000/00033000/00022000/00122100/01233210/01222210/01244210/00111100',
+  iron:'00111100/01332210/13222221/12244321/12444221/01222110/00111100/00000000',
+  copper:'00001110/00133321/01322221/13222221/12244421/12222110/01111000/00000000',
+  coal:'00011000/00122110/01232221/12224421/12444421/01244221/00111110/00000000',
+  aluminum:'00011110/00133321/01322221/13222221/12244421/12222110/01111000/00000000',
+  rare:'00011000/00133100/00132100/01232210/13222221/12244221/01244210/00111000',
+  wire:'00111100/01322310/13211221/12100121/12111221/01222210/00111121/00000110',
+  chip:'00111100/11111111/12322321/12233221/12233221/12322321/11111111/00111100',
+  cell:'00011000/00133100/00122100/00122100/00132100/00122100/00144100/00111100',
+  parts:'00111100/01133110/11222211/12211221/12211221/11222211/01133110/00111100',
+  plank:'00000110/00013321/00132221/01322210/13222100/12221000/12210000/01100000',
+  brick:'00011110/00133321/01322221/13222221/12244421/12222110/01111000/00000000',
+  meal:'00000000/00111100/01323210/13232321/12222221/01244210/00111100/00000000',
+  bandage:'00111100/01333310/13211231/12233221/12333321/12233221/01222210/00111100',
+  coat:'01100110/13211321/12233221/12222221/11222211/00122100/00122100/00111100',
+  kit:'00111100/01300310/11111111/13222231/12233221/12233221/12222221/01111110',
+  tea:'00000000/00101000/01111110/01333311/01222221/01222210/00122100/00111100'
+ };
+ if(shapes[id]){
+  let pixels='';const colors={1:'#26382e',2:color,3:'#d8c99c',4:'#535c47'};
+  shapes[id].split('/').forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='0')pixels+='<rect x="'+(x+2)+'" y="'+(y+2)+'" width="1" height="1" fill="'+colors[v]+'"/>'}));
+  return '<svg class="itemIcon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+pixels+'</svg>';
+ }
+ const patterns={
+  resource:['000011110000','001122221100','011222222110','112222222211','122222222221','122222222221','112222222211','011122221110','000111111000'],
+  food:['000000110000','000011210000','001122222110','012222222221','122222222221','122222222221','012222222210','001222222100','000111111000'],
+  electronics:['001111111100','012222222210','122333333221','122311113221','122312213221','122311113221','122333333221','012222222210','001111111100'],
+  material:['000011111100','001122222210','112222222221','122222222221','122111111221','122222222221','122111111221','122222222221','111111111111'],
+  tool:['000000111100','000001222210','000012222210','000122221100','001222210000','012222100000','122221000000','122210000000','111100000000'],
+  medicine:['001111111100','012222222210','122221122221','122221122221','121111111121','121111111121','122221122221','012222222210','001111111100'],
+  clothing:['001100001100','012211112210','122222222221','122221122221','112221122211','001221122100','001222222100','001222222100','001111111100']
+ };
+ const p=patterns[(TZ.items[id]||[])[0]]||patterns.material;
+ let rect='';
+ p.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='0')rect+='<rect x="'+x+'" y="'+(y+1)+'" width="1" height="1" fill="'+({1:'#26382e',2:color,3:'#d5c89a'}[v])+'"/>'}));
+ return '<svg class="itemIcon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+rect+'</svg>';
+};
+TZ.buildIcon=(id)=>{
+ TZ.buildImages=TZ.buildImages||{};
+ if(!TZ.buildImages[id])TZ.buildImages[id]=TZ.art.sprite(id).toDataURL();
+ return '<img class="buildIcon" alt="" src="'+TZ.buildImages[id]+'">';
+};

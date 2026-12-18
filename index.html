@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#172625">
+  <title>Zero True</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <canvas id="world" aria-label="Zero True"></canvas>
+  <div id="hud" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="mark">ZT</span><span>ZERO TRUE<small id="sector"></small></span></div>
+      <div class="weather" id="weather"></div>
+      <button class="square" id="menuButton" data-action="menu" aria-label="Menu">☰</button>
+    </header>
+    <aside class="objective glass" id="objective"></aside>
+    <div class="near" id="near" hidden></div>
+    <div class="placementBar glass" id="placementBar" hidden></div>
+    <div class="bottom">
+      <section class="vitals glass" id="vitals"></section>
+      <section class="hotbar glass" id="hotbar"></section>
+      <nav class="tools glass" id="tools"></nav>
+    </div>
+    <div class="touch" id="touch"><div id="stick"><i></i></div><button data-action="interact" class="touchUse">E</button></div>
+  </div>
+  <div id="screen"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="locales.js"></script>
+  <script src="data.js"></script>
+  <script src="world.js"></script>
+  <script src="art.js"></script>
+  <script src="render.js"></script>
+  <script src="systems.js"></script>
+  <script src="save.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
+
